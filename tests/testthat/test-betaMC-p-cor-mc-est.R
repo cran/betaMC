@@ -1,19 +1,19 @@
 ## ---- test-betaMC-p-cor-mc-est
 lapply(
   X = 1,
-  FUN = function(i,
-                 text,
-                 R,
-                 tol) {
+  FUN = function(i, text, R, tol) {
+    testthat::skip_on_cran()
     message(text)
+
+    set.seed(seed = 42)
+
     testthat::test_that(
-      paste(text, "squared partial correlations"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        if (!exists("nas1982")) {
+      desc = paste(text, "squared partial correlations"),
+      code = {
+        set.seed(seed = 42)
+        if (!exists(x = "nas1982")) {
           try(
-            data(
+            expr = utils::data(
               "nas1982",
               package = "betaMC"
             ),
@@ -21,19 +21,22 @@ lapply(
           )
         }
         df <- nas1982
-        object <- lm(QUALITY ~ NARTIC + PCTGRT + PCTSUPP, data = df)
-        mc <- MC(object, R = R, type = "mvn")
-        out <- PCorMC(mc)
-        print.betamc(out)
-        summary.betamc(out)
-        print.summary.betamc(summary.betamc(out))
-        coef.betamc(out)
-        vcov.betamc(out)
-        confint.betamc(out)
+        object <- stats::lm(
+          formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+          data = df
+        )
+        mc <- MC(object = object, R = R, type = "mvn")
+        out <- PCorMC(object = mc)
+        print.betamc(x = out)
+        summary.betamc(object = out)
+        print.summary.betamc(x = summary.betamc(object = out))
+        coef.betamc(object = out)
+        vcov.betamc(object = out)
+        confint.betamc(object = out)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              coef.betamc(out) - c(
+              x = coef.betamc(object = out) - c(
                 .4874,
                 .3757,
                 .2254
@@ -44,13 +47,12 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "error"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        if (!exists("nas1982")) {
+      desc = paste(text, "error"),
+      code = {
+        set.seed(seed = 42)
+        if (!exists(x = "nas1982")) {
           try(
-            data(
+            expr = utils::data(
               "nas1982",
               package = "betaMC"
             ),
@@ -58,10 +60,10 @@ lapply(
           )
         }
         df <- nas1982
-        object <- lm(QUALITY ~ NARTIC, data = df)
-        mc <- MC(object, R = R, type = "mvn")
+        object <- stats::lm(formula = QUALITY ~ NARTIC, data = df)
+        mc <- MC(object = object, R = R, type = "mvn")
         testthat::expect_error(
-          PCorMC(mc)
+          object = PCorMC(object = mc)
         )
       }
     )

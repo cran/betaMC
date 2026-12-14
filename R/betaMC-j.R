@@ -18,10 +18,12 @@
 #' @family Beta Monte Carlo Functions
 #' @keywords mc internal
 #' @noRd
-.J <- function(lm_process,
-               rsq = NULL,
-               fixed_x) {
-  .JacobianVechSigmaWRTTheta(
+.J <- function(
+  lm_process,
+  rsq = NULL,
+  fixed_x
+) {
+  .JacVechSigmaWRTTheta(
     beta = lm_process$beta,
     sigmacapx = lm_process$sigmacap[
       2:lm_process$k,

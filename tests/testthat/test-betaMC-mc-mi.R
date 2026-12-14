@@ -1,38 +1,35 @@
 ## ---- test-betaMC-mc-mi
 lapply(
   X = 1,
-  FUN = function(i,
-                 text,
-                 tol,
-                 n,
-                 p,
-                 beta,
-                 R) {
+  FUN = function(i, text, tol, n, p, beta, R) {
+    testthat::skip_on_cran()
     # This test is based on the assumption
     # that the sampling covariance matrix
     # for all the methods are asymptotically equivalent
     # when the regressors are multivariate normal
     # and the error term is homoskedastic and normally distributed.
     message(text)
+
+    set.seed(seed = 42)
+
     testthat::test_that(
-      paste(text, "means"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        sigmacapx <- diag(p)
+      desc = paste(text, "means"),
+      code = {
+        set.seed(seed = 42)
+        sigmacapx <- diag(x = p)
         beta <- rep(x = beta, times = p)
         sigmasq <- (
           1 - (
-            tcrossprod(beta, sigmacapx) %*% beta
+            tcrossprod(x = beta, y = sigmacapx) %*% beta
           )
         )
         theta <- c(
           beta,
           sigmasq,
-          .Vech(sigmacapx)
+          .Vech(x = sigmacapx)
         )
         x <- scale(
-          matrix(
+          x = matrix(
             data = stats::rnorm(
               n = n * p
             ),
@@ -42,121 +39,138 @@ lapply(
         )
         y <- (
           x %*% beta
-        ) + rnorm(
+        ) + stats::rnorm(
           n = n,
-          sd = sqrt(sigmasq)
+          sd = sqrt(x = sigmasq)
         )
         df <- cbind(
           y,
           x
         )
-        colnames(df) <- c(
+        colnames(x = df) <- c(
           "y",
-          paste0("x", seq_len(p))
+          paste0("x", seq_len(length.out = p))
         )
-        df <- as.data.frame(df)
-        object <- lm(y ~ ., data = df)
+        df <- as.data.frame(x = df)
+        object <- stats::lm(formula = y ~ ., data = df)
         mi <- mice::mice(
-          df,
+          data = df,
           m = 10,
           seed = 42,
           print = FALSE
         )
-        mvn <- summary.mc(MCMI(object, mi = mi, R = R, type = "mvn"))
-        adf <- summary.mc(MCMI(object, mi = mi, R = R, type = "adf"))
-        hc0 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc0"))
-        hc1 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc1"))
-        hc2 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc2"))
-        hc3 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc3"))
-        hc4 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc4"))
-        hc4m <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc4m"))
-        hc5 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc5"))
-        print.summary.mc(mvn)
-        mvn_cov <- as.vector(mvn$var)
+        mvn <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "mvn")
+        )
+        adf <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "adf")
+        )
+        hc0 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc0")
+        )
+        hc1 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc1")
+        )
+        hc2 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc2")
+        )
+        hc3 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc3")
+        )
+        hc4 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc4")
+        )
+        hc4m <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc4m")
+        )
+        hc5 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc5")
+        )
+        print.summary.mc(x = mvn)
+        mvn_cov <- as.vector(x = mvn$var)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              mvn$mean - theta
+              x = mvn$mean - theta
             ) <= tol
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              adf$mean - theta
+              x = adf$mean - theta
             ) <= tol
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              hc0$mean - theta
+              x = hc0$mean - theta
             ) <= tol
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              hc1$mean - theta
+              x = hc1$mean - theta
             ) <= tol
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              hc2$mean - theta
+              x = hc2$mean - theta
             ) <= tol
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              hc3$mean - theta
+              x = hc3$mean - theta
             ) <= tol
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              hc4$mean - theta
+              x = hc4$mean - theta
             ) <= tol
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              hc4m$mean - theta
+              x = hc4m$mean - theta
             ) <= tol
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              hc5$mean - theta
+              x = hc5$mean - theta
             ) <= tol
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "adf"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        sigmacapx <- diag(p)
+      desc = paste(text, "adf"),
+      code = {
+        set.seed(seed = 42)
+        sigmacapx <- diag(x = p)
         beta <- rep(x = beta, times = p)
         sigmasq <- (
           1 - (
-            tcrossprod(beta, sigmacapx) %*% beta
+            tcrossprod(x = beta, y = sigmacapx) %*% beta
           )
         )
         theta <- c(
           beta,
           sigmasq,
-          .Vech(sigmacapx)
+          .Vech(x = sigmacapx)
         )
         x <- scale(
-          matrix(
+          x = matrix(
             data = stats::rnorm(
               n = n * p
             ),
@@ -166,57 +180,60 @@ lapply(
         )
         y <- (
           x %*% beta
-        ) + rnorm(
+        ) + stats::rnorm(
           n = n,
-          sd = sqrt(sigmasq)
+          sd = sqrt(x = sigmasq)
         )
         df <- cbind(
           y,
           x
         )
-        colnames(df) <- c(
+        colnames(x = df) <- c(
           "y",
-          paste0("x", seq_len(p))
+          paste0("x", seq_len(length.out = p))
         )
-        df <- as.data.frame(df)
-        object <- lm(y ~ ., data = df)
+        df <- as.data.frame(x = df)
+        object <- stats::lm(formula = y ~ ., data = df)
         mi <- mice::mice(
-          df,
+          data = df,
           m = 10,
           seed = 42,
           print = FALSE
         )
-        mvn <- summary.mc(MCMI(object, mi = mi, R = R, type = "mvn"))
-        adf <- summary.mc(MCMI(object, mi = mi, R = R, type = "adf"))
-        mvn_cov <- as.vector(mvn$var)
+        mvn <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "mvn")
+        )
+        adf <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "adf")
+        )
+        mvn_cov <- as.vector(x = mvn$var)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              mvn_cov - as.vector(adf$var)
+              x = mvn_cov - as.vector(x = adf$var)
             ) <= tol
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "hc0"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        sigmacapx <- diag(p)
+      desc = paste(text, "hc0"),
+      code = {
+        set.seed(seed = 42)
+        sigmacapx <- diag(x = p)
         beta <- rep(x = beta, times = p)
         sigmasq <- (
           1 - (
-            tcrossprod(beta, sigmacapx) %*% beta
+            tcrossprod(x = beta, y = sigmacapx) %*% beta
           )
         )
         theta <- c(
           beta,
           sigmasq,
-          .Vech(sigmacapx)
+          .Vech(x = sigmacapx)
         )
         x <- scale(
-          matrix(
+          x = matrix(
             data = stats::rnorm(
               n = n * p
             ),
@@ -226,57 +243,60 @@ lapply(
         )
         y <- (
           x %*% beta
-        ) + rnorm(
+        ) + stats::rnorm(
           n = n,
-          sd = sqrt(sigmasq)
+          sd = sqrt(x = sigmasq)
         )
         df <- cbind(
           y,
           x
         )
-        colnames(df) <- c(
+        colnames(x = df) <- c(
           "y",
-          paste0("x", seq_len(p))
+          paste0("x", seq_len(length.out = p))
         )
-        df <- as.data.frame(df)
-        object <- lm(y ~ ., data = df)
+        df <- as.data.frame(x = df)
+        object <- stats::lm(formula = y ~ ., data = df)
         mi <- mice::mice(
-          df,
+          data = df,
           m = 10,
           seed = 42,
           print = FALSE
         )
-        mvn <- summary.mc(MCMI(object, mi = mi, R = R, type = "mvn"))
-        hc0 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc0"))
-        mvn_cov <- as.vector(mvn$var)
+        mvn <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "mvn")
+        )
+        hc0 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc0")
+        )
+        mvn_cov <- as.vector(x = mvn$var)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              mvn_cov - as.vector(hc0$var)
+              x = mvn_cov - as.vector(x = hc0$var)
             ) <= tol
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "hc1"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        sigmacapx <- diag(p)
+      desc = paste(text, "hc1"),
+      code = {
+        set.seed(seed = 42)
+        sigmacapx <- diag(x = p)
         beta <- rep(x = beta, times = p)
         sigmasq <- (
           1 - (
-            tcrossprod(beta, sigmacapx) %*% beta
+            tcrossprod(x = beta, y = sigmacapx) %*% beta
           )
         )
         theta <- c(
           beta,
           sigmasq,
-          .Vech(sigmacapx)
+          .Vech(x = sigmacapx)
         )
         x <- scale(
-          matrix(
+          x = matrix(
             data = stats::rnorm(
               n = n * p
             ),
@@ -286,57 +306,60 @@ lapply(
         )
         y <- (
           x %*% beta
-        ) + rnorm(
+        ) + stats::rnorm(
           n = n,
-          sd = sqrt(sigmasq)
+          sd = sqrt(x = sigmasq)
         )
         df <- cbind(
           y,
           x
         )
-        colnames(df) <- c(
+        colnames(x = df) <- c(
           "y",
-          paste0("x", seq_len(p))
+          paste0("x", seq_len(length.out = p))
         )
-        df <- as.data.frame(df)
-        object <- lm(y ~ ., data = df)
+        df <- as.data.frame(x = df)
+        object <- stats::lm(formula = y ~ ., data = df)
         mi <- mice::mice(
-          df,
+          data = df,
           m = 10,
           seed = 42,
           print = FALSE
         )
-        mvn <- summary.mc(MCMI(object, mi = mi, R = R, type = "mvn"))
-        hc1 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc1"))
-        mvn_cov <- as.vector(mvn$var)
+        mvn <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "mvn")
+        )
+        hc1 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc1")
+        )
+        mvn_cov <- as.vector(x = mvn$var)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              mvn_cov - as.vector(hc1$var)
+              x = mvn_cov - as.vector(x = hc1$var)
             ) <= tol
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "hc2"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        sigmacapx <- diag(p)
+      desc = paste(text, "hc2"),
+      code = {
+        set.seed(seed = 42)
+        sigmacapx <- diag(x = p)
         beta <- rep(x = beta, times = p)
         sigmasq <- (
           1 - (
-            tcrossprod(beta, sigmacapx) %*% beta
+            tcrossprod(x = beta, y = sigmacapx) %*% beta
           )
         )
         theta <- c(
           beta,
           sigmasq,
-          .Vech(sigmacapx)
+          .Vech(x = sigmacapx)
         )
         x <- scale(
-          matrix(
+          x = matrix(
             data = stats::rnorm(
               n = n * p
             ),
@@ -346,58 +369,63 @@ lapply(
         )
         y <- (
           x %*% beta
-        ) + rnorm(
+        ) + stats::rnorm(
           n = n,
-          sd = sqrt(sigmasq)
+          sd = sqrt(x = sigmasq)
         )
         df <- cbind(
           y,
           x
         )
-        colnames(df) <- c(
+        colnames(x = df) <- c(
           "y",
-          paste0("x", seq_len(p))
+          paste0("x", seq_len(length.out = p))
         )
-        df <- as.data.frame(df)
-        object <- lm(y ~ ., data = df)
+        df <- as.data.frame(x = df)
+        object <- stats::lm(formula = y ~ ., data = df)
         mi <- mice::mice(
-          df,
+          data = df,
           m = 10,
           seed = 42,
           print = FALSE
         )
-        mvn <- summary.mc(MCMI(object, mi = mi, R = R, type = "mvn"))
-        adf <- summary.mc(MCMI(object, mi = mi, R = R, type = "adf"))
-        hc2 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc2"))
-        mvn_cov <- as.vector(mvn$var)
+        mvn <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "mvn")
+        )
+        adf <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "adf")
+        )
+        hc2 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc2")
+        )
+        mvn_cov <- as.vector(x = mvn$var)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              mvn_cov - as.vector(hc2$var)
+              x = mvn_cov - as.vector(x = hc2$var)
             ) <= tol
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "hc3"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        sigmacapx <- diag(p)
+      desc = paste(text, "hc3"),
+      code = {
+        set.seed(seed = 42)
+        sigmacapx <- diag(x = p)
         beta <- rep(x = beta, times = p)
         sigmasq <- (
           1 - (
-            tcrossprod(beta, sigmacapx) %*% beta
+            tcrossprod(x = beta, y = sigmacapx) %*% beta
           )
         )
         theta <- c(
           beta,
           sigmasq,
-          .Vech(sigmacapx)
+          .Vech(x = sigmacapx)
         )
         x <- scale(
-          matrix(
+          x = matrix(
             data = stats::rnorm(
               n = n * p
             ),
@@ -407,57 +435,60 @@ lapply(
         )
         y <- (
           x %*% beta
-        ) + rnorm(
+        ) + stats::rnorm(
           n = n,
-          sd = sqrt(sigmasq)
+          sd = sqrt(x = sigmasq)
         )
         df <- cbind(
           y,
           x
         )
-        colnames(df) <- c(
+        colnames(x = df) <- c(
           "y",
-          paste0("x", seq_len(p))
+          paste0("x", seq_len(length.out = p))
         )
-        df <- as.data.frame(df)
-        object <- lm(y ~ ., data = df)
+        df <- as.data.frame(x = df)
+        object <- stats::lm(formula = y ~ ., data = df)
         mi <- mice::mice(
-          df,
+          data = df,
           m = 10,
           seed = 42,
           print = FALSE
         )
-        mvn <- summary.mc(MCMI(object, mi = mi, R = R, type = "mvn"))
-        hc3 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc3"))
-        mvn_cov <- as.vector(mvn$var)
+        mvn <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "mvn")
+        )
+        hc3 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc3")
+        )
+        mvn_cov <- as.vector(x = mvn$var)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              mvn_cov - as.vector(hc3$var)
+              x = mvn_cov - as.vector(x = hc3$var)
             ) <= tol
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "hc4"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        sigmacapx <- diag(p)
+      desc = paste(text, "hc4"),
+      code = {
+        set.seed(seed = 42)
+        sigmacapx <- diag(x = p)
         beta <- rep(x = beta, times = p)
         sigmasq <- (
           1 - (
-            tcrossprod(beta, sigmacapx) %*% beta
+            tcrossprod(x = beta, y = sigmacapx) %*% beta
           )
         )
         theta <- c(
           beta,
           sigmasq,
-          .Vech(sigmacapx)
+          .Vech(x = sigmacapx)
         )
         x <- scale(
-          matrix(
+          x = matrix(
             data = stats::rnorm(
               n = n * p
             ),
@@ -467,57 +498,60 @@ lapply(
         )
         y <- (
           x %*% beta
-        ) + rnorm(
+        ) + stats::rnorm(
           n = n,
-          sd = sqrt(sigmasq)
+          sd = sqrt(x = sigmasq)
         )
         df <- cbind(
           y,
           x
         )
-        colnames(df) <- c(
+        colnames(x = df) <- c(
           "y",
-          paste0("x", seq_len(p))
+          paste0("x", seq_len(length.out = p))
         )
-        df <- as.data.frame(df)
-        object <- lm(y ~ ., data = df)
+        df <- as.data.frame(x = df)
+        object <- stats::lm(formula = y ~ ., data = df)
         mi <- mice::mice(
-          df,
+          data = df,
           m = 10,
           seed = 42,
           print = FALSE
         )
-        mvn <- summary.mc(MCMI(object, mi = mi, R = R, type = "mvn"))
-        hc4 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc4"))
-        mvn_cov <- as.vector(mvn$var)
+        mvn <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "mvn")
+        )
+        hc4 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc4")
+        )
+        mvn_cov <- as.vector(x = mvn$var)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              mvn_cov - as.vector(hc4$var)
+              x = mvn_cov - as.vector(x = hc4$var)
             ) <= tol
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "hc4m"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        sigmacapx <- diag(p)
+      desc = paste(text, "hc4m"),
+      code = {
+        set.seed(seed = 42)
+        sigmacapx <- diag(x = p)
         beta <- rep(x = beta, times = p)
         sigmasq <- (
           1 - (
-            tcrossprod(beta, sigmacapx) %*% beta
+            tcrossprod(x = beta, y = sigmacapx) %*% beta
           )
         )
         theta <- c(
           beta,
           sigmasq,
-          .Vech(sigmacapx)
+          .Vech(x = sigmacapx)
         )
         x <- scale(
-          matrix(
+          x = matrix(
             data = stats::rnorm(
               n = n * p
             ),
@@ -527,57 +561,60 @@ lapply(
         )
         y <- (
           x %*% beta
-        ) + rnorm(
+        ) + stats::rnorm(
           n = n,
-          sd = sqrt(sigmasq)
+          sd = sqrt(x = sigmasq)
         )
         df <- cbind(
           y,
           x
         )
-        colnames(df) <- c(
+        colnames(x = df) <- c(
           "y",
-          paste0("x", seq_len(p))
+          paste0("x", seq_len(length.out = p))
         )
-        df <- as.data.frame(df)
-        object <- lm(y ~ ., data = df)
+        df <- as.data.frame(x = df)
+        object <- stats::lm(formula = y ~ ., data = df)
         mi <- mice::mice(
-          df,
+          data = df,
           m = 10,
           seed = 42,
           print = FALSE
         )
-        mvn <- summary.mc(MCMI(object, mi = mi, R = R, type = "mvn"))
-        hc4m <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc4m"))
-        mvn_cov <- as.vector(mvn$var)
+        mvn <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "mvn")
+        )
+        hc4m <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc4m")
+        )
+        mvn_cov <- as.vector(x = mvn$var)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              mvn_cov - as.vector(hc4m$var)
+              x = mvn_cov - as.vector(x = hc4m$var)
             ) <= tol
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "hc5"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        sigmacapx <- diag(p)
+      desc = paste(text, "hc5"),
+      code = {
+        set.seed(seed = 42)
+        sigmacapx <- diag(x = p)
         beta <- rep(x = beta, times = p)
         sigmasq <- (
           1 - (
-            tcrossprod(beta, sigmacapx) %*% beta
+            tcrossprod(x = beta, y = sigmacapx) %*% beta
           )
         )
         theta <- c(
           beta,
           sigmasq,
-          .Vech(sigmacapx)
+          .Vech(x = sigmacapx)
         )
         x <- scale(
-          matrix(
+          x = matrix(
             data = stats::rnorm(
               n = n * p
             ),
@@ -587,35 +624,140 @@ lapply(
         )
         y <- (
           x %*% beta
-        ) + rnorm(
+        ) + stats::rnorm(
           n = n,
-          sd = sqrt(sigmasq)
+          sd = sqrt(x = sigmasq)
         )
         df <- cbind(
           y,
           x
         )
-        colnames(df) <- c(
+        colnames(x = df) <- c(
           "y",
-          paste0("x", seq_len(p))
+          paste0("x", seq_len(length.out = p))
         )
-        df <- as.data.frame(df)
-        object <- lm(y ~ ., data = df)
+        df <- as.data.frame(x = df)
+        object <- stats::lm(formula = y ~ ., data = df)
         mi <- mice::mice(
-          df,
+          data = df,
           m = 10,
           seed = 42,
           print = FALSE
         )
-        mvn <- summary.mc(MCMI(object, mi = mi, R = R, type = "mvn"))
-        hc5 <- summary.mc(MCMI(object, mi = mi, R = R, type = "hc5"))
-        mvn_cov <- as.vector(mvn$var)
+        mvn <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "mvn")
+        )
+        hc5 <- summary.mc(
+          object = MCMI(object = object, mi = mi, R = R, type = "hc5")
+        )
+        mvn_cov <- as.vector(x = mvn$var)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              mvn_cov - as.vector(hc5$var)
+              x = mvn_cov - as.vector(x = hc5$var)
             ) <= tol
           )
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "screen counts"),
+      code = {
+        if (!exists(x = "nas1982")) {
+          try(
+            expr = utils::data(
+              "nas1982",
+              package = "betaMC"
+            ),
+            silent = TRUE
+          )
+        }
+        object <- stats::lm(
+          formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+          data = nas1982
+        )
+        out <- MCMI(
+          object = object,
+          mi = mice::mice(
+            data = nas1982,
+            m = 5,
+            seed = 42,
+            print = FALSE
+          ),
+          R = R,
+          seed = 42
+        )
+        counts <- out$screen
+        testthat::expect_equal(
+          object = names(x = counts),
+          expected = c(
+            "requested",
+            "retained",
+            "rejected",
+            "redraws",
+            "exhausted",
+            "iter"
+          )
+        )
+        testthat::expect_equal(
+          object = counts[["requested"]],
+          expected = R
+        )
+        testthat::expect_equal(
+          object = counts[["retained"]],
+          expected = nrow(x = out$thetahatstar)
+        )
+        testthat::expect_equal(
+          object = counts[["retained"]],
+          expected = counts[["requested"]] - counts[["exhausted"]]
+        )
+        testthat::expect_true(
+          object = counts[["redraws"]] >= counts[["rejected"]]
+        )
+      }
+    )
+
+    testthat::test_that(
+      desc = paste(text, "amelia object and its list of data sets"),
+      code = {
+        testthat::skip_if_not_installed(pkg = "Amelia")
+        if (!exists(x = "nas1982")) {
+          try(
+            expr = utils::data(
+              "nas1982",
+              package = "betaMC"
+            ),
+            silent = TRUE
+          )
+        }
+        df <- nas1982[, c("QUALITY", "NARTIC", "PCTGRT", "PCTSUPP")]
+        df[1:5, "NARTIC"] <- NA
+        df[6:10, "PCTGRT"] <- NA
+        set.seed(seed = 42)
+        mi <- Amelia::amelia(x = df, m = 5, p2s = 0)
+        object <- stats::lm(
+          formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+          data = df
+        )
+        out <- MCMI(object = object, mi = mi, R = R, seed = 42)
+        out_list <- MCMI(
+          object = object,
+          mi = lapply(
+            X = seq_len(length.out = 5),
+            FUN = function(m) {
+              mi$imputations[[m]]
+            }
+          ),
+          R = R,
+          seed = 42
+        )
+        testthat::expect_equal(
+          object = out$thetahatstar,
+          expected = out_list$thetahatstar
+        )
+        testthat::expect_equal(
+          object = coef(object = BetaMC(object = out)),
+          expected = coef(object = BetaMC(object = out_list))
         )
       }
     )

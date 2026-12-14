@@ -34,30 +34,35 @@
 #' data("nas1982", package = "betaMC")
 #'
 #' # Fit Model in lm ----------------------------------------------------------
-#' object <- lm(QUALITY ~ NARTIC + PCTGRT + PCTSUPP, data = nas1982)
+#' object <- stats::lm(
+#'   formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+#'   data = nas1982
+#' )
 #'
 #' # MC -----------------------------------------------------------------------
 #' mc <- MC(
-#'   object,
+#'   object = object,
 #'   R = 100, # use a large value e.g., 20000L for actual research
 #'   seed = 0508
 #' )
 #'
 #' # PCorMC -------------------------------------------------------------------
-#' out <- PCorMC(mc, alpha = 0.05)
+#' out <- PCorMC(object = mc, alpha = 0.05)
 #'
 #' ## Methods -----------------------------------------------------------------
-#' print(out)
-#' summary(out)
-#' coef(out)
-#' vcov(out)
-#' confint(out, level = 0.95)
+#' print(x = out)
+#' summary(object = out)
+#' coef(object = out)
+#' vcov(object = out)
+#' confint(object = out, level = 0.95)
 #'
 #' @family Beta Monte Carlo Functions
 #' @keywords betaMC pcor
 #' @export
-PCorMC <- function(object,
-                   alpha = c(0.05, 0.01, 0.001)) {
+PCorMC <- function(
+  object,
+  alpha = c(0.05, 0.01, 0.001)
+) {
   stopifnot(
     inherits(
       x = object,
@@ -69,7 +74,7 @@ PCorMC <- function(object,
   }
   if (object$fun == "MCMI") {
     est <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
           X = object$args$mi_output$lm_process,
@@ -82,22 +87,7 @@ PCorMC <- function(object,
   } else {
     est <- object$lm_process$pcor
   }
-  sr <- SCorMC(object)
-  sr <- sr$thetahatstar
-  rsq <- RSqMC(object)
-  rsq <- rsq$thetahatstar
-  thetahatstar <- mapply(
-    sr = sr,
-    rsq = rsq,
-    SIMPLIFY = FALSE,
-    FUN = function(sr,
-                   rsq) {
-      .PCorSq(
-        srsq = sr^2,
-        rsq = rsq[1]
-      )
-    }
-  )
+  thetahatstar <- object$es$pcorsq
   out <- list(
     call = match.call(),
     args = list(
@@ -108,9 +98,9 @@ PCorMC <- function(object,
     est = est,
     fun = "PCorMC"
   )
-  class(out) <- c(
+  class(x = out) <- c(
     "betamc",
-    class(out)
+    class(x = out)
   )
   out
 }

@@ -35,30 +35,35 @@
 #' data("nas1982", package = "betaMC")
 #'
 #' # Fit Model in lm ----------------------------------------------------------
-#' object <- lm(QUALITY ~ NARTIC + PCTGRT + PCTSUPP, data = nas1982)
+#' object <- stats::lm(
+#'   formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+#'   data = nas1982
+#' )
 #'
 #' # MC -----------------------------------------------------------------------
 #' mc <- MC(
-#'   object,
+#'   object = object,
 #'   R = 100, # use a large value e.g., 20000L for actual research
 #'   seed = 0508
 #' )
 #'
 #' # SCorMC -------------------------------------------------------------------
-#' out <- SCorMC(mc, alpha = 0.05)
+#' out <- SCorMC(object = mc, alpha = 0.05)
 #'
 #' ## Methods -----------------------------------------------------------------
-#' print(out)
-#' summary(out)
-#' coef(out)
-#' vcov(out)
-#' confint(out, level = 0.95)
+#' print(x = out)
+#' summary(object = out)
+#' coef(object = out)
+#' vcov(object = out)
+#' confint(object = out, level = 0.95)
 #'
 #' @family Beta Monte Carlo Functions
 #' @keywords betaMC scor
 #' @export
-SCorMC <- function(object,
-                   alpha = c(0.05, 0.01, 0.001)) {
+SCorMC <- function(
+  object,
+  alpha = c(0.05, 0.01, 0.001)
+) {
   stopifnot(
     inherits(
       x = object,
@@ -70,7 +75,7 @@ SCorMC <- function(object,
   }
   if (object$fun == "MCMI") {
     est <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
           X = object$args$mi_output$lm_process,
@@ -83,20 +88,7 @@ SCorMC <- function(object,
   } else {
     est <- object$lm_process$scor
   }
-  std <- BetaMC(object)
-  std <- std$thetahatstar
-  thetahatstar <- mapply(
-    theta = object$thetahatstar,
-    std = std,
-    SIMPLIFY = FALSE,
-    FUN = function(theta,
-                   std) {
-      .SPCor(
-        betastar = std,
-        sigmacapx = theta$sigmacapx
-      )
-    }
-  )
+  thetahatstar <- object$es$spcor
   out <- list(
     call = match.call(),
     args = list(
@@ -107,9 +99,9 @@ SCorMC <- function(object,
     est = est,
     fun = "SCorMC"
   )
-  class(out) <- c(
+  class(x = out) <- c(
     "betamc",
-    class(out)
+    class(x = out)
   )
   out
 }

@@ -81,9 +81,22 @@ of class \code{mc} which is a list with the following elements:
 \item{call}{Function call.}
 \item{args}{Function arguments.}
 \item{lm_process}{Processed \code{lm} object.}
-\item{scale}{Sampling variance-covariance matrix of parameter estimates.}
+\item{scale}{Sampling variance-covariance matrix of parameter
+estimates.}
 \item{location}{Parameter estimates.}
-\item{thetahatstar}{Sampling distribution of parameter estimates.}
+\item{thetahatstar}{Sampling distribution of parameter estimates
+(a matrix, one draw per row).}
+\item{vechsigmacap}{Sampling distribution of the half-vectorization
+of the model-implied covariance matrix (a matrix, one draw per row).}
+\item{es}{Sampling distribution of the effect sizes
+(a list of matrices).}
+\item{screen}{Counts of the screened draws
+(a named integer vector):
+\code{requested} (\code{R}), \code{retained} (rows of \code{thetahatstar}),
+\code{rejected} (first-pass draws that are inadmissible),
+\code{redraws} (all redraws, passed and failed),
+\code{exhausted} (draws dropped after 1000 failed redraws),
+and \code{iter} (1000).}
 \item{fun}{Function used ("MC").}
 }
 }
@@ -98,21 +111,21 @@ of the unstandardized regression model be given by
     \boldsymbol{\theta}
     =
     \left\{
-    \mathbf{b},
+    \boldsymbol{b},
     \sigma^{2},
-    \mathrm{vech}
+    \operatorname{vech}
     \left(
-      \boldsymbol{\Sigma}_{\mathbf{X}\mathbf{X}}
+      \boldsymbol{\Sigma}_{\boldsymbol{X}\boldsymbol{X}}
     \right)
     \right\}
   }
-where \eqn{\mathbf{b}} is the vector of regression slopes,
+where \eqn{\boldsymbol{b}} is the vector of regression slopes,
 \eqn{\sigma^{2}} is the error variance,
 and
 \eqn{
-    \mathrm{vech}
+    \operatorname{vech}
     \left(
-      \boldsymbol{\Sigma}_{\mathbf{X}\mathbf{X}}
+      \boldsymbol{\Sigma}_{\boldsymbol{X}\boldsymbol{X}}
     \right)
   }
 is the vector of unique elements
@@ -134,11 +147,14 @@ is positive definite.
 data("nas1982", package = "betaMC")
 
 # Fit Model in lm ----------------------------------------------------------
-object <- lm(QUALITY ~ NARTIC + PCTGRT + PCTSUPP, data = nas1982)
+object <- stats::lm(
+  formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+  data = nas1982
+)
 
 # MC -----------------------------------------------------------------------
 mc <- MC(
-  object,
+  object = object,
   R = 100, # use a large value e.g., 20000L for actual research
   seed = 0508
 )
@@ -148,22 +164,24 @@ mc
 #   - BetaMC
 #   - DeltaRSqMC
 #   - DiffBetaMC
+#   - FSqMC
 #   - PCorMC
 #   - RSqMC
 #   - SCorMC
+#   - SCorSqMC
 
 }
 \references{
 Dudgeon, P. (2017).
 Some improvements in confidence intervals
 for standardized regression coefficients.
-\emph{Psychometrika}, \emph{82}(4), 928–951.
+\emph{Psychometrika}, \emph{82}(4), 928--951.
 \doi{10.1007/s11336-017-9563-z}
 
 MacKinnon, D. P., Lockwood, C. M., & Williams, J. (2004).
 Confidence limits for the indirect effect:
 Distribution of the product and resampling methods.
-\emph{Multivariate Behavioral Research}, \emph{39}(1), 99-128.
+\emph{Multivariate Behavioral Research}, \emph{39}(1), 99--128.
 \doi{10.1207/s15327906mbr3901_4}
 
 Pesigan, I. J. A., & Cheung, S. F. (2024).
@@ -173,7 +191,7 @@ Monte Carlo confidence intervals for the indirect effect with missing data.
 
 Preacher, K. J., & Selig, J. P. (2012).
 Advantages of Monte Carlo confidence intervals for indirect effects.
-\emph{Communication Methods and Measures}, \emph{6}(2), 77–98.
+\emph{Communication Methods and Measures}, \emph{6}(2), 77--98.
 \doi{10.1080/19312458.2012.679848}
 }
 \seealso{
@@ -181,10 +199,12 @@ Other Beta Monte Carlo Functions:
 \code{\link[=BetaMC]{BetaMC()}},
 \code{\link[=DeltaRSqMC]{DeltaRSqMC()}},
 \code{\link[=DiffBetaMC]{DiffBetaMC()}},
+\code{\link[=FSqMC]{FSqMC()}},
 \code{\link[=MCMI]{MCMI()}},
 \code{\link[=PCorMC]{PCorMC()}},
 \code{\link[=RSqMC]{RSqMC()}},
-\code{\link[=SCorMC]{SCorMC()}}
+\code{\link[=SCorMC]{SCorMC()}},
+\code{\link[=SCorSqMC]{SCorSqMC()}}
 }
 \author{
 Ivan Jacob Agaloos Pesigan

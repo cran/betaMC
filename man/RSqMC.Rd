@@ -2,8 +2,7 @@
 % Please edit documentation in R/betaMC-r-sq-mc.R
 \name{RSqMC}
 \alias{RSqMC}
-\title{Estimate Multiple Correlation Coefficients
-(R-Squared and Adjusted R-Squared)
+\title{Estimate R-Squared and Adjusted R-Squared
 and Generate the Corresponding Sampling Distribution
 Using the Monte Carlo Method}
 \usage{
@@ -32,8 +31,7 @@ of class \code{betamc} which is a list with the following elements:
 }
 }
 \description{
-Estimate Multiple Correlation Coefficients
-(R-Squared and Adjusted R-Squared)
+Estimate R-Squared and Adjusted R-Squared
 and Generate the Corresponding Sampling Distribution
 Using the Monte Carlo Method
 }
@@ -52,24 +50,27 @@ where \eqn{\alpha} is the significance level.
 data("nas1982", package = "betaMC")
 
 # Fit Model in lm ----------------------------------------------------------
-object <- lm(QUALITY ~ NARTIC + PCTGRT + PCTSUPP, data = nas1982)
+object <- stats::lm(
+  formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+  data = nas1982
+)
 
 # MC -----------------------------------------------------------------------
 mc <- MC(
-  object,
+  object = object,
   R = 100, # use a large value e.g., 20000L for actual research
   seed = 0508
 )
 
 # RSqMC --------------------------------------------------------------------
-out <- RSqMC(mc, alpha = 0.05)
+out <- RSqMC(object = mc, alpha = 0.05)
 
 ## Methods -----------------------------------------------------------------
-print(out)
-summary(out)
-coef(out)
-vcov(out)
-confint(out, level = 0.95)
+print(x = out)
+summary(object = out)
+coef(object = out)
+vcov(object = out)
+confint(object = out, level = 0.95)
 
 }
 \seealso{
@@ -77,10 +78,12 @@ Other Beta Monte Carlo Functions:
 \code{\link[=BetaMC]{BetaMC()}},
 \code{\link[=DeltaRSqMC]{DeltaRSqMC()}},
 \code{\link[=DiffBetaMC]{DiffBetaMC()}},
+\code{\link[=FSqMC]{FSqMC()}},
 \code{\link[=MC]{MC()}},
 \code{\link[=MCMI]{MCMI()}},
 \code{\link[=PCorMC]{PCorMC()}},
-\code{\link[=SCorMC]{SCorMC()}}
+\code{\link[=SCorMC]{SCorMC()}},
+\code{\link[=SCorSqMC]{SCorSqMC()}}
 }
 \author{
 Ivan Jacob Agaloos Pesigan

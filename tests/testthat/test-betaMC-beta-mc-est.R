@@ -1,19 +1,19 @@
 ## ---- test-betaMC-beta-mc-est
 lapply(
   X = 1,
-  FUN = function(i,
-                 text,
-                 R,
-                 tol) {
+  FUN = function(i, text, R, tol) {
+    testthat::skip_on_cran()
     message(text)
+
+    set.seed(seed = 42)
+
     testthat::test_that(
-      paste(text, "standardized regression slopes"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        if (!exists("nas1982")) {
+      desc = paste(text, "standardized regression slopes"),
+      code = {
+        set.seed(seed = 42)
+        if (!exists(x = "nas1982")) {
           try(
-            data(
+            expr = utils::data(
               "nas1982",
               package = "betaMC"
             ),
@@ -21,19 +21,22 @@ lapply(
           )
         }
         df <- nas1982
-        object <- lm(QUALITY ~ NARTIC + PCTGRT + PCTSUPP, data = df)
-        mc <- MC(object, R = R, type = "mvn")
-        out <- BetaMC(mc)
-        print.betamc(out)
-        summary.betamc(out)
-        print.summary.betamc(summary.betamc(out))
-        coef.betamc(out)
-        vcov.betamc(out)
-        confint.betamc(out)
+        object <- stats::lm(
+          formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+          data = df
+        )
+        mc <- MC(object = object, R = R, type = "mvn")
+        out <- BetaMC(object = mc)
+        print.betamc(x = out)
+        summary.betamc(object = out)
+        print.summary.betamc(x = summary.betamc(object = out))
+        coef.betamc(object = out)
+        vcov.betamc(object = out)
+        confint.betamc(object = out)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              coef.betamc(out) - c(
+              x = coef.betamc(object = out) - c(
                 .4951,
                 .3915,
                 .2632
@@ -44,13 +47,12 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "simple linear regression"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        if (!exists("nas1982")) {
+      desc = paste(text, "simple linear regression"),
+      code = {
+        set.seed(seed = 42)
+        if (!exists(x = "nas1982")) {
           try(
-            data(
+            expr = utils::data(
               "nas1982",
               package = "betaMC"
             ),
@@ -58,17 +60,17 @@ lapply(
           )
         }
         df <- nas1982
-        object <- lm(QUALITY ~ NARTIC, data = df)
-        mc <- MC(object, R = R, type = "mvn")
-        out <- BetaMC(mc)
-        print.betamc(out)
-        summary.betamc(out)
-        print.summary.betamc(summary.betamc(out))
-        coef.betamc(out)
-        vcov.betamc(out)
-        confint.betamc(out)
+        object <- stats::lm(formula = QUALITY ~ NARTIC, data = df)
+        mc <- MC(object = object, R = R, type = "mvn")
+        out <- BetaMC(object = mc)
+        print.betamc(x = out)
+        summary.betamc(object = out)
+        print.summary.betamc(x = summary.betamc(object = out))
+        coef.betamc(object = out)
+        vcov.betamc(object = out)
+        confint.betamc(object = out)
         testthat::expect_true(
-          TRUE
+          object = TRUE
         )
       }
     )

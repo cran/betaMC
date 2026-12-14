@@ -6,7 +6,7 @@
 and Generate the Corresponding Sampling Distribution
 Using the Monte Carlo Method}
 \usage{
-BetaMC(object, alpha = c(0.05, 0.01, 0.001))
+BetaMC(object, alpha = c(0.05, 0.01, 0.001), std_y = TRUE, std_x = NULL)
 }
 \arguments{
 \item{object}{Object of class \code{mc}, that is,
@@ -14,6 +14,14 @@ the output of the \code{MC()} function.}
 
 \item{alpha}{Numeric vector.
 Significance level \eqn{\alpha}.}
+
+\item{std_y}{Logical.
+Standardize \eqn{y}.}
+
+\item{std_x}{Character vector or \code{NULL}.
+Names of the regressors to standardize.
+\code{NULL} (default) standardizes all regressors;
+\code{character(0)} standardizes none.}
 }
 \value{
 Returns an object
@@ -36,6 +44,14 @@ and Generate the Corresponding Sampling Distribution
 Using the Monte Carlo Method
 }
 \details{
+By default, both \eqn{y} and the regressors are standardized.
+With \code{std_y = FALSE}, \eqn{y} is left in its original units
+(\eqn{b_j \sigma_{x_j}});
+with \code{std_x}, only the named regressors are standardized
+(for example, \code{std_x = character(0)} gives \eqn{b_j / \sigma_y},
+and leaving a dummy variable out of \code{std_x} keeps its 0-1 contrast).
+The standard deviations are taken from each draw.
+
 The vector of standardized regression coefficients
 (\eqn{\boldsymbol{\hat{\beta}}})
 is derived from each randomly generated vector of parameter estimates.
@@ -44,41 +60,88 @@ percentiles corresponding to \eqn{100(1 - \alpha)\%}
 from the generated sampling
 distribution of \eqn{\boldsymbol{\hat{\beta}}},
 where \eqn{\alpha} is the significance level.
+
+From the regression parameters
+\eqn{\boldsymbol{\theta} = \left\{ \boldsymbol{b}, \sigma^{2},
+\operatorname{vech} \left( \boldsymbol{\Sigma}_{\boldsymbol{X}
+\boldsymbol{X}} \right) \right\}} of each draw (see \code{\link[=MC]{MC()}}),
+the variance of the outcome and the standardized regression slopes are
+\deqn{\sigma^{2}_{y} = \boldsymbol{b}^{\prime}
+\boldsymbol{\Sigma}_{\boldsymbol{X} \boldsymbol{X}} \boldsymbol{b} +
+\sigma^{2}, \quad \beta^{\ast}_{j} = b_{j}
+\frac{\sigma_{x_{j}}}{\sigma_{y}},}
+where \eqn{\sigma_{x_{j}}} is the square root of the \eqn{j}th diagonal
+element of \eqn{\boldsymbol{\Sigma}_{\boldsymbol{X} \boldsymbol{X}}}.
+The estimates are computed from the fitted model,
+the draws \eqn{\hat{\boldsymbol{\beta}}^{\ast}_{r}} from each Monte Carlo
+draw, and \code{vcov} is the sample covariance matrix of the draws.
+The percentile interval is
+\eqn{\left[ \hat{G}^{-1} \left( \alpha / 2 \right), \hat{G}^{-1} \left( 1 -
+\alpha / 2 \right) \right]},
+where \eqn{\hat{G}} is the empirical distribution function of the draws.
 }
 \examples{
 # Data ---------------------------------------------------------------------
 data("nas1982", package = "betaMC")
 
 # Fit Model in lm ----------------------------------------------------------
-object <- lm(QUALITY ~ NARTIC + PCTGRT + PCTSUPP, data = nas1982)
+object <- stats::lm(
+  formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+  data = nas1982
+)
 
 # MC -----------------------------------------------------------------------
 mc <- MC(
-  object,
+  object = object,
   R = 100, # use a large value e.g., 20000L for actual research
   seed = 0508
 )
 
 # BetaMC -------------------------------------------------------------------
-out <- BetaMC(mc, alpha = 0.05)
+out <- BetaMC(object = mc, alpha = 0.05)
 
 ## Methods -----------------------------------------------------------------
-print(out)
-summary(out)
-coef(out)
-vcov(out)
-confint(out, level = 0.95)
+print(x = out)
+summary(object = out)
+coef(object = out)
+vcov(object = out)
+confint(object = out, level = 0.95)
 
+}
+\references{
+Dudgeon, P. (2017).
+Some improvements in confidence intervals
+for standardized regression coefficients.
+\emph{Psychometrika}, \emph{82}(4), 928--951.
+\doi{10.1007/s11336-017-9563-z}
+
+MacKinnon, D. P., Lockwood, C. M., & Williams, J. (2004).
+Confidence limits for the indirect effect:
+Distribution of the product and resampling methods.
+\emph{Multivariate Behavioral Research}, \emph{39}(1), 99--128.
+\doi{10.1207/s15327906mbr3901_4}
+
+Pesigan, I. J. A., & Cheung, S. F. (2024).
+Monte Carlo confidence intervals for the indirect effect with missing data.
+\emph{Behavior Research Methods}.
+\doi{10.3758/s13428-023-02114-4}
+
+Preacher, K. J., & Selig, J. P. (2012).
+Advantages of Monte Carlo confidence intervals for indirect effects.
+\emph{Communication Methods and Measures}, \emph{6}(2), 77--98.
+\doi{10.1080/19312458.2012.679848}
 }
 \seealso{
 Other Beta Monte Carlo Functions:
 \code{\link[=DeltaRSqMC]{DeltaRSqMC()}},
 \code{\link[=DiffBetaMC]{DiffBetaMC()}},
+\code{\link[=FSqMC]{FSqMC()}},
 \code{\link[=MC]{MC()}},
 \code{\link[=MCMI]{MCMI()}},
 \code{\link[=PCorMC]{PCorMC()}},
 \code{\link[=RSqMC]{RSqMC()}},
-\code{\link[=SCorMC]{SCorMC()}}
+\code{\link[=SCorMC]{SCorMC()}},
+\code{\link[=SCorSqMC]{SCorSqMC()}}
 }
 \author{
 Ivan Jacob Agaloos Pesigan

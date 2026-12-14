@@ -2,7 +2,7 @@
 #'
 #' @details
 #' \deqn{
-#'   \mathrm{RMSE}_{\matnrm{MC}}
+#'   \mathrm{RMSE}_{\mathrm{MC}}
 #'    =
 #'    \left[
 #'      R^{-1}
@@ -21,31 +21,19 @@
 #' @keywords eval internal
 #' @noRd
 .MCRMSE <- function(object) {
+  est <- c(
+    object$lm_process$beta,
+    object$lm_process$sigmasq,
+    object$lm_process$vechsigmacapx
+  )
   sqrt(
-    colMeans(
-      do.call(
-        what = "rbind",
-        args = lapply(
-          X = object$thetahatstar,
-          FUN = function(i,
-                         est) {
-            (
-              c(
-                i$coef,
-                i$sigmasq,
-                i$vechsigmacapx
-              )
-              -
-                est
-            )^2
-          },
-          est = c(
-            object$lm_process$beta,
-            object$lm_process$sigmasq,
-            object$lm_process$vechsigmacapx
-          )
+    x = colMeans(
+      x = (
+        unname(obj = object$thetahatstar) - rep(
+          x = est,
+          each = nrow(x = object$thetahatstar)
         )
-      )
+      )^2
     )
   )
 }

@@ -5,22 +5,27 @@
 #' @details The average relative increase in variance
 #'   is given by
 #'   \deqn{
-#'     \mathrm{ARIV}
+#'     \operatorname{ARIV}
 #'     =
-#'     \left( 1 + M^{-1} \right)
-#'     \mathrm{tr}
-#'     \left(
-#'        \mathbf{V}_{\mathrm{between}}
-#'        \mathbf{V}_{\mathrm{within}}^{-1}
-#'     \right)
+#'     \frac{
+#'       \left( 1 + M^{-1} \right)
+#'       \operatorname{tr}
+#'       \left(
+#'          \boldsymbol{V}_{\mathrm{between}}
+#'          \boldsymbol{V}_{\mathrm{within}}^{-1}
+#'       \right)
+#'     }{
+#'       k
+#'     }
 #'   }
+#'   where \eqn{k} is the number of parameters.
 #'
 #' @param between Numeric matrix.
 #'   Covariance between imputations
-#'   \eqn{\mathbf{V}_{\mathrm{between}}}.
+#'   \eqn{\boldsymbol{V}_{\mathrm{between}}}.
 #' @param within Numeric matrix.
 #'   Covariance within imputations
-#'   \eqn{\mathbf{V}_{\mathrm{within}}}.
+#'   \eqn{\boldsymbol{V}_{\mathrm{within}}}.
 #' @param M Positive integer.
 #'   Number of imputations.
 #' @param k Positive integer.
@@ -33,7 +38,7 @@
 #'   Large-sample significance levels from multiply imputed data
 #'   using moment-based statistics and an F reference distribution.
 #'   *Journal of the American Statistical Association*,
-#'   86 (416), 1065–1073.
+#'   86 (416), 1065--1073.
 #'   \doi{10.1080/01621459.1991.10475152}
 #'
 #'   Rubin, D. B. (1987).
@@ -44,10 +49,12 @@
 #' @family Multiple Imputation Helper Functions
 #' @keywords miHelper combine
 #' @noRd
-.ARIV <- function(between,
-                  within,
-                  M,
-                  k) {
+.ARIV <- function(
+  between,
+  within,
+  M,
+  k
+) {
   (
     (
       1 + (
@@ -55,9 +62,9 @@
       )
     ) * sum(
       diag(
-        between %*% chol2inv(
-          chol(
-            within
+        x = between %*% chol2inv(
+          x = chol(
+            x = within
           )
         )
       )

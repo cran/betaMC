@@ -1,5 +1,4 @@
-#' Estimate Multiple Correlation Coefficients
-#' (R-Squared and Adjusted R-Squared)
+#' Estimate R-Squared and Adjusted R-Squared
 #' and Generate the Corresponding Sampling Distribution
 #' Using the Monte Carlo Method
 #'
@@ -35,30 +34,35 @@
 #' data("nas1982", package = "betaMC")
 #'
 #' # Fit Model in lm ----------------------------------------------------------
-#' object <- lm(QUALITY ~ NARTIC + PCTGRT + PCTSUPP, data = nas1982)
+#' object <- stats::lm(
+#'   formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+#'   data = nas1982
+#' )
 #'
 #' # MC -----------------------------------------------------------------------
 #' mc <- MC(
-#'   object,
+#'   object = object,
 #'   R = 100, # use a large value e.g., 20000L for actual research
 #'   seed = 0508
 #' )
 #'
 #' # RSqMC --------------------------------------------------------------------
-#' out <- RSqMC(mc, alpha = 0.05)
+#' out <- RSqMC(object = mc, alpha = 0.05)
 #'
 #' ## Methods -----------------------------------------------------------------
-#' print(out)
-#' summary(out)
-#' coef(out)
-#' vcov(out)
-#' confint(out, level = 0.95)
+#' print(x = out)
+#' summary(object = out)
+#' coef(object = out)
+#' vcov(object = out)
+#' confint(object = out, level = 0.95)
 #'
 #' @family Beta Monte Carlo Functions
 #' @keywords betaMC rsq
 #' @export
-RSqMC <- function(object,
-                  alpha = c(0.05, 0.01, 0.001)) {
+RSqMC <- function(
+  object,
+  alpha = c(0.05, 0.01, 0.001)
+) {
   stopifnot(
     inherits(
       x = object,
@@ -67,7 +71,7 @@ RSqMC <- function(object,
   )
   if (object$fun == "MCMI") {
     est <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
           X = object$args$mi_output$lm_process,
@@ -80,24 +84,16 @@ RSqMC <- function(object,
   } else {
     est <- object$lm_process$rsq
   }
-  thetahatstar <- lapply(
-    X = object$thetahatstar,
-    FUN = function(x) {
-      rsq <- .RSqofSigma(
-        sigmacap = x$sigmacap,
-        k = object$lm_process$k
-      )
-      adj <- (
-        1 - (
-          1 - rsq
-        ) * (
-          (
-            object$lm_process$n - 1
-          ) / object$lm_process$df
-        )
-      )
-      c(rsq = rsq, adj = adj)
-    }
+  rsq <- object$es$rsq[, 1]
+  thetahatstar <- cbind(
+    rsq = rsq,
+    adj = 1 - (
+      1 - rsq
+    ) * (
+      (
+        object$lm_process$n - 1
+      ) / object$lm_process$df
+    )
   )
   out <- list(
     call = match.call(),
@@ -109,9 +105,9 @@ RSqMC <- function(object,
     est = est,
     fun = "RSqMC"
   )
-  class(out) <- c(
+  class(x = out) <- c(
     "betamc",
-    class(out)
+    class(x = out)
   )
   out
 }

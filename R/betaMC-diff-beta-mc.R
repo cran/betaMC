@@ -1,4 +1,4 @@
-#' Estimate Differences of Standardized Slopes
+#' Estimate Differences of Standardized Regression Coefficients
 #' and Generate the Corresponding Sampling Distribution
 #' Using the Monte Carlo Method
 #'
@@ -11,6 +11,13 @@
 #'   from the generated sampling
 #'   distribution of differences of standardized regression slopes,
 #'   where \eqn{\alpha} is the significance level.
+#'
+#' @details
+#' For every pair of regressors \eqn{j < l},
+#' the difference of the standardized regression slopes (see [BetaMC()]) is
+#' \deqn{\Delta \beta^{\ast}_{jl} = \beta^{\ast}_{j} - \beta^{\ast}_{l},}
+#' computed from the fitted model for the estimate
+#' and from each Monte Carlo draw (see [MC()]) for the draws.
 #'
 #' @return Returns an object
 #'   of class `betamc` which is a list with the following elements:
@@ -33,30 +40,35 @@
 #' data("nas1982", package = "betaMC")
 #'
 #' # Fit Model in lm ----------------------------------------------------------
-#' object <- lm(QUALITY ~ NARTIC + PCTGRT + PCTSUPP, data = nas1982)
+#' object <- stats::lm(
+#'   formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+#'   data = nas1982
+#' )
 #'
 #' # MC -----------------------------------------------------------------------
 #' mc <- MC(
-#'   object,
+#'   object = object,
 #'   R = 100, # use a large value e.g., 20000L for actual research
 #'   seed = 0508
 #' )
 #'
 #' # DiffBetaMC ---------------------------------------------------------------
-#' out <- DiffBetaMC(mc, alpha = 0.05)
+#' out <- DiffBetaMC(object = mc, alpha = 0.05)
 #'
 #' ## Methods -----------------------------------------------------------------
-#' print(out)
-#' summary(out)
-#' coef(out)
-#' vcov(out)
-#' confint(out, level = 0.95)
+#' print(x = out)
+#' summary(object = out)
+#' coef(object = out)
+#' vcov(object = out)
+#' confint(object = out, level = 0.95)
 #'
 #' @family Beta Monte Carlo Functions
 #' @keywords betaMC diff
 #' @export
-DiffBetaMC <- function(object,
-                       alpha = c(0.05, 0.01, 0.001)) {
+DiffBetaMC <- function(
+  object,
+  alpha = c(0.05, 0.01, 0.001)
+) {
   stopifnot(
     inherits(
       x = object,
@@ -68,7 +80,7 @@ DiffBetaMC <- function(object,
   }
   if (object$fun == "MCMI") {
     est <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
           X = object$args$mi_output$lm_process,
@@ -81,33 +93,17 @@ DiffBetaMC <- function(object,
   } else {
     est <- object$lm_process$dif_betastar
   }
-  std <- BetaMC(object)
-  std <- std$thetahatstar
-  std <- do.call(
-    what = "rbind",
-    args = std
-  )
-  p_dif <- dim(object$lm_process$dif_idx)[2]
-  thetahatstar <- matrix(
-    data = 0.0,
-    ncol = p_dif,
-    nrow = dim(std)[1]
-  )
-  for (i in seq_len(p_dif)) {
-    thetahatstar[, i] <- std[
-      ,
-      object$lm_process$dif_idx[1, i]
-    ] - std[
-      ,
-      object$lm_process$dif_idx[2, i]
-    ]
-  }
-  colnames(thetahatstar) <- names(object$lm_process$dif_betastar)
-  thetahatstar <- as.data.frame(
-    t(
-      thetahatstar
-    )
-  )
+  std <- object$es$betastar
+  thetahatstar <- std[
+    ,
+    object$lm_process$dif_idx[1, ],
+    drop = FALSE
+  ] - std[
+    ,
+    object$lm_process$dif_idx[2, ],
+    drop = FALSE
+  ]
+  colnames(x = thetahatstar) <- names(x = object$lm_process$dif_betastar)
   out <- list(
     call = match.call(),
     args = list(
@@ -118,9 +114,9 @@ DiffBetaMC <- function(object,
     est = est,
     fun = "DiffBetaMC"
   )
-  class(out) <- c(
+  class(x = out) <- c(
     "betamc",
-    class(out)
+    class(x = out)
   )
   out
 }

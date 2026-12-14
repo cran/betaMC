@@ -2,7 +2,7 @@
 % Please edit documentation in R/betaMC-diff-beta-mc.R
 \name{DiffBetaMC}
 \alias{DiffBetaMC}
-\title{Estimate Differences of Standardized Slopes
+\title{Estimate Differences of Standardized Regression Coefficients
 and Generate the Corresponding Sampling Distribution
 Using the Monte Carlo Method}
 \usage{
@@ -31,7 +31,7 @@ differences of standardized regression slopes.}
 }
 }
 \description{
-Estimate Differences of Standardized Slopes
+Estimate Differences of Standardized Regression Coefficients
 and Generate the Corresponding Sampling Distribution
 Using the Monte Carlo Method
 }
@@ -43,41 +43,52 @@ percentiles corresponding to \eqn{100(1 - \alpha)\%}
 from the generated sampling
 distribution of differences of standardized regression slopes,
 where \eqn{\alpha} is the significance level.
+
+For every pair of regressors \eqn{j < l},
+the difference of the standardized regression slopes (see \code{\link[=BetaMC]{BetaMC()}}) is
+\deqn{\Delta \beta^{\ast}_{jl} = \beta^{\ast}_{j} - \beta^{\ast}_{l},}
+computed from the fitted model for the estimate
+and from each Monte Carlo draw (see \code{\link[=MC]{MC()}}) for the draws.
 }
 \examples{
 # Data ---------------------------------------------------------------------
 data("nas1982", package = "betaMC")
 
 # Fit Model in lm ----------------------------------------------------------
-object <- lm(QUALITY ~ NARTIC + PCTGRT + PCTSUPP, data = nas1982)
+object <- stats::lm(
+  formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+  data = nas1982
+)
 
 # MC -----------------------------------------------------------------------
 mc <- MC(
-  object,
+  object = object,
   R = 100, # use a large value e.g., 20000L for actual research
   seed = 0508
 )
 
 # DiffBetaMC ---------------------------------------------------------------
-out <- DiffBetaMC(mc, alpha = 0.05)
+out <- DiffBetaMC(object = mc, alpha = 0.05)
 
 ## Methods -----------------------------------------------------------------
-print(out)
-summary(out)
-coef(out)
-vcov(out)
-confint(out, level = 0.95)
+print(x = out)
+summary(object = out)
+coef(object = out)
+vcov(object = out)
+confint(object = out, level = 0.95)
 
 }
 \seealso{
 Other Beta Monte Carlo Functions:
 \code{\link[=BetaMC]{BetaMC()}},
 \code{\link[=DeltaRSqMC]{DeltaRSqMC()}},
+\code{\link[=FSqMC]{FSqMC()}},
 \code{\link[=MC]{MC()}},
 \code{\link[=MCMI]{MCMI()}},
 \code{\link[=PCorMC]{PCorMC()}},
 \code{\link[=RSqMC]{RSqMC()}},
-\code{\link[=SCorMC]{SCorMC()}}
+\code{\link[=SCorMC]{SCorMC()}},
+\code{\link[=SCorSqMC]{SCorSqMC()}}
 }
 \author{
 Ivan Jacob Agaloos Pesigan

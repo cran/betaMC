@@ -1,19 +1,19 @@
 ## ---- test-betaMC-r-sq-mc-est-mi
 lapply(
   X = 1,
-  FUN = function(i,
-                 text,
-                 R,
-                 tol) {
+  FUN = function(i, text, R, tol) {
+    testthat::skip_on_cran()
     message(text)
+
+    set.seed(seed = 42)
+
     testthat::test_that(
-      paste(text, "multiple regression", "coef"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        if (!exists("nas1982")) {
+      desc = paste(text, "multiple regression", "coef"),
+      code = {
+        set.seed(seed = 42)
+        if (!exists(x = "nas1982")) {
           try(
-            data(
+            expr = utils::data(
               "nas1982",
               package = "betaMC"
             ),
@@ -21,41 +21,43 @@ lapply(
           )
         }
         df <- nas1982
-        object <- lm(QUALITY ~ NARTIC + PCTGRT + PCTSUPP, data = df)
-        lm_summary <- summary(object)
+        object <- stats::lm(
+          formula = QUALITY ~ NARTIC + PCTGRT + PCTSUPP,
+          data = df
+        )
+        lm_summary <- summary(object = object)
         rsq <- lm_summary$r.squared
         adj <- lm_summary$adj.r.squared
         mi <- mice::mice(
-          df,
+          data = df,
           m = 10,
           seed = 42,
           print = FALSE
         )
-        mc <- MCMI(object, mi = mi, R = R, type = "mvn")
-        out <- RSqMC(mc)
-        print.betamc(out)
-        summary.betamc(out)
-        print.summary.betamc(summary.betamc(out))
-        coef.betamc(out)
-        vcov.betamc(out)
-        confint.betamc(out)
+        mc <- MCMI(object = object, mi = mi, R = R, type = "mvn")
+        out <- RSqMC(object = mc)
+        print.betamc(x = out)
+        summary.betamc(object = out)
+        print.summary.betamc(x = summary.betamc(object = out))
+        coef.betamc(object = out)
+        vcov.betamc(object = out)
+        confint.betamc(object = out)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              coef.betamc(out) - c(rsq, adj)
+              x = coef.betamc(object = out) - c(rsq, adj)
             ) <= tol
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "simple regression"),
-      {
-        testthat::skip_on_cran()
-        set.seed(42)
-        if (!exists("nas1982")) {
+      desc = paste(text, "simple regression"),
+      code = {
+        set.seed(seed = 42)
+        if (!exists(x = "nas1982")) {
           try(
-            data(
+            expr = utils::data(
               "nas1982",
               package = "betaMC"
             ),
@@ -63,22 +65,22 @@ lapply(
           )
         }
         df <- nas1982
-        object <- lm(QUALITY ~ NARTIC, data = df)
+        object <- stats::lm(formula = QUALITY ~ NARTIC, data = df)
         mi <- mice::mice(
-          df,
+          data = df,
           m = 10,
           seed = 42,
           print = FALSE
         )
-        lm_summary <- summary(object)
+        lm_summary <- summary(object = object)
         rsq <- lm_summary$r.squared
         adj <- lm_summary$adj.r.squared
-        mc <- MCMI(object, mi = mi, R = R, type = "mvn")
-        out <- RSqMC(mc)
+        mc <- MCMI(object = object, mi = mi, R = R, type = "mvn")
+        out <- RSqMC(object = mc)
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              coef.betamc(out) - c(rsq, adj)
+              x = coef.betamc(object = out) - c(rsq, adj)
             ) <= tol
           )
         )
